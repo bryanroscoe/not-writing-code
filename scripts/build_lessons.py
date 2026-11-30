@@ -21,7 +21,7 @@ LESSONS = ROOT / 'lessons'
 MODULES = ROOT / 'modules'
 # Go-deeper links point at the module pages MkDocs builds next to the player.
 MODULE_LINK = re.compile(r'^modules/([0-9]{2}-[a-z0-9-]+)/(?:#(.+))?$')
-# The player moved from /lessons/ to the site root. Old links keep their #lesson-NN or #map hash.
+# Old /lessons/ links land on the player at the root. The script keeps the #lesson-NN hash; the no-JS refresh can't.
 OLD_PLAYER_REDIRECT = '''<!doctype html>
 <meta charset="utf-8">
 <title>Writing Code Is Dead</title>
@@ -195,13 +195,14 @@ def main():
         problems.append(f'page: duplicate ids {dupes} (prefix lesson ids with lNN-)')
     problems += [f'page: {p}' for p in check_scripts(page)]
 
-    out = ROOT / 'build' / 'lessons' / f'{args.only}.html' if args.only else ROOT / 'site' / 'index.html'
-    out.parent.mkdir(parents=True, exist_ok=True)
+    if args.only:
+        out = ROOT / 'build' / 'lessons' / f'{args.only}.html'
+        out.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        out = ROOT / 'site' / 'index.html'
+        (ROOT / 'site' / 'lessons').mkdir(parents=True, exist_ok=True)
+        (ROOT / 'site' / 'lessons' / 'index.html').write_text(OLD_PLAYER_REDIRECT)
     out.write_text(page)
-    if not args.only:
-        old = ROOT / 'site' / 'lessons' / 'index.html'
-        old.parent.mkdir(exist_ok=True)
-        old.write_text(OLD_PLAYER_REDIRECT)
     for path, frag in zip(lesson_paths, frags):
         screens = len(re.findall(r'<article class="screen', frag))
         talk = ' '.join(text_of(t) for t in re.findall(r'<div class="talk" hidden>(.*?)</div>', frag, re.S))
