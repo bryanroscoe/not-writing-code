@@ -10,7 +10,7 @@ This is the first full draft (November 2026). Facts are dated in each module's h
 
 ## Start here
 
-Start with the [lessons](https://notwritingcode.bryanroscoe.com/lessons/).
+Start with the [lessons](https://notwritingcode.bryanroscoe.com/).
 
 | You are | Read this | Then |
 | --- | --- | --- |

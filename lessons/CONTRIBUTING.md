@@ -36,7 +36,7 @@ The first line must match that pattern exactly. `data-minutes` is roughly one mi
   and a visual in `.vis`.
 - **Content screens:** `.text` with an eyebrow (the topic, two or three words), an `<h2>` that states the idea as a claim
   ("Chatting with a model never changes its weights", not "Weights"), one or two short paragraphs, and a
-  `Go deeper: <topic>` link to `../modules/NN-name/#heading-anchor`. Then a `.vis` with the visual. Use `screen solo` only for a screen with no visual.
+  `Go deeper: <topic>` link to `modules/NN-name/#heading-anchor`. Then a `.vis` with the visual. Use `screen solo` only for a screen with no visual.
 - **Done screen:** copy lesson 01's. Eyebrow `Lesson NN done`, `<h2>Next: <next lesson title></h2>`, actions: primary
   `<a class="btn primary arrow-r" href="#lesson-MM">Lesson MM</a>`, `<a class="btn" href="#map">Course map</a>`,
   `<button type="button" class="btn" data-go="1">Review</button>`, then the `Full notes` link. Lesson 18 has no next lesson.

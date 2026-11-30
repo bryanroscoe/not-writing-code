@@ -70,8 +70,8 @@ validation:
   anchors: warn
 
 nav:
-  - Home: index.md
-  - Lessons: https://notwritingcode.bryanroscoe.com/lessons/
+  - Notes: notes.md
+  - Lessons: https://notwritingcode.bryanroscoe.com/
   - Start here:
       - paths/README.md
       - Students: paths/students.md
