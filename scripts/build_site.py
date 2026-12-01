@@ -10,9 +10,9 @@ Needs: pip install -r requirements-site.txt, and Node.js (npx) for the decks.
 Output: site/ (the deployable site). build/ holds the assembled sources.
 
 The repo keeps Markdown where it reads well on GitHub. This script copies it into
-build/docs/ in the shape MkDocs wants (README.md becomes the home page), renders
+build/docs/ in the shape MkDocs wants (README.md becomes /notes/), renders
 each Marp deck in slides/ into build/docs/slides/, writes a slides index page,
-then runs `mkdocs build --strict`. Last, scripts/build_lessons.py writes the lesson player to site/lessons/.
+then runs `mkdocs build --strict`. Last, scripts/build_lessons.py writes the lesson player, the home page, to site/.
 """
 import argparse
 import pathlib
@@ -53,8 +53,9 @@ def assemble():
         shutil.copytree(ROOT / d, DOCS / d)
     for f in FILES:
         shutil.copy2(ROOT / f, DOCS / f)
-    # Home page: README.md, with the repo-relative icon path kept valid.
-    shutil.copy2(ROOT / "README.md", DOCS / "index.md")
+    # README.md is served at /notes/ (the lesson player has the root), so its raw-HTML icon needs one more ../.
+    readme = (ROOT / "README.md").read_text()
+    (DOCS / "notes.md").write_text(readme.replace('src="assets/', 'src="../assets/'))
     for md in DOCS.rglob("*.md"):
         fix_links(md)
 
@@ -99,7 +100,7 @@ def rewrite(target, rel_dir):
             return relpath("slides/" + parts[1][:-3] + ".html", rel_dir) + suffix
     site_path = DOCS / repo_rel
     if repo_rel == pathlib.Path("README.md"):
-        return relpath("index.md", rel_dir) + suffix
+        return relpath("notes.md", rel_dir) + suffix
     if site_path.is_dir() and (site_path / "README.md").exists():
         return relpath(str(repo_rel / "README.md"), rel_dir) + suffix
     if site_path.exists():

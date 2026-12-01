@@ -3,9 +3,9 @@
 
 Fails with a list of problems when a lesson breaks the format. Run it after every lesson edit:
     python3 scripts/build_lessons.py --only 02   # just lesson 02, written to build/lessons/02.html
-    python3 scripts/build_lessons.py             # every lesson, written to site/lessons/index.html
+    python3 scripts/build_lessons.py             # every lesson, written to site/index.html
 
-scripts/build_site.py runs it after MkDocs, so the player is served at /lessons/ next to the modules.
+scripts/build_site.py runs it after MkDocs, so the player is the site's home page, next to the modules.
 """
 import argparse
 import html
@@ -19,8 +19,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LESSONS = ROOT / 'lessons'
 MODULES = ROOT / 'modules'
-# Go-deeper links point at the module pages MkDocs builds next to /lessons/.
-MODULE_LINK = re.compile(r'^\.\./modules/([0-9]{2}-[a-z0-9-]+)/(?:#(.+))?$')
+# Go-deeper links point at the module pages MkDocs builds next to the player.
+MODULE_LINK = re.compile(r'^modules/([0-9]{2}-[a-z0-9-]+)/(?:#(.+))?$')
+# Old /lessons/ links land on the player at the root. The script keeps the #lesson-NN hash; the no-JS refresh can't.
+OLD_PLAYER_REDIRECT = '''<!doctype html>
+<meta charset="utf-8">
+<title>Writing Code Is Dead</title>
+<link rel="canonical" href="../">
+<script>location.replace('../' + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0; url=../"></noscript>
+<a href="../">Writing Code Is Dead</a>
+'''
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr',
         'path', 'rect', 'circle', 'line', 'polyline', 'polygon', 'ellipse', 'use', 'stop'}
 FIRST_LINE = re.compile(r'^<section class="lesson" data-lesson="(\d\d)" data-title="([^"]+)" data-minutes="(\d+)" hidden>\n')
@@ -139,8 +148,8 @@ def check_lesson(path, frag, slug_cache):
                     problems.append(f'link anchor #{anchor} not found in {name}')
         elif href.startswith('#'):
             problems.append(f'in-page link {href}: use #lesson-NN or #map')
-        elif href.startswith('../') or 'github.com/bryanroscoe/not-writing-code/blob/' in href:
-            problems.append(f'link {href}: link modules as ../modules/NN-name/#anchor')
+        elif href.startswith(('../', 'modules/')) or 'github.com/bryanroscoe/not-writing-code/blob/' in href:
+            problems.append(f'link {href}: link modules as modules/NN-name/#anchor')
     return problems
 
 
@@ -186,8 +195,13 @@ def main():
         problems.append(f'page: duplicate ids {dupes} (prefix lesson ids with lNN-)')
     problems += [f'page: {p}' for p in check_scripts(page)]
 
-    out = ROOT / 'build' / 'lessons' / f'{args.only}.html' if args.only else ROOT / 'site' / 'lessons' / 'index.html'
-    out.parent.mkdir(parents=True, exist_ok=True)
+    if args.only:
+        out = ROOT / 'build' / 'lessons' / f'{args.only}.html'
+        out.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        out = ROOT / 'site' / 'index.html'
+        (ROOT / 'site' / 'lessons').mkdir(parents=True, exist_ok=True)
+        (ROOT / 'site' / 'lessons' / 'index.html').write_text(OLD_PLAYER_REDIRECT)
     out.write_text(page)
     for path, frag in zip(lesson_paths, frags):
         screens = len(re.findall(r'<article class="screen', frag))
